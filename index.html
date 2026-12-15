@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LensCue">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
+<title>LensCue｜撮影プロンプター</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="recorder.js"></script><script defer src="import.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 32 32"><path d="M4 11V6q0-2 2-2h6m8 0h6q2 0 2 2v5M4 21v5q0 2 2 2h6m8 0h6q2 0 2-2v-5M10 11h12m-12 5h12m-12 5h7"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="meter" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0M12 15l5-6M5 12h1m5-6h1"/></symbol>
+<symbol id="font" viewBox="0 0 24 24"><path d="M2 19 8 4l6 15M4 14h8m2 5 4-10 4 10m-7-3h6"/></symbol>
+<symbol id="contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M8 4v16m4-8h6m-3-3 3 3-3 3"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3v.1"/></symbol>
+</svg>
+<main id="editor">
+<header><h1><svg><use href="#logo"/></svg>Lens<span>Cue</span></h1>
+<button id="help" class="plain"><svg><use href="#helpIcon"/></svg>使い方</button></header>
+<div class="desk">
+<div class="writing"><section class="paper">
+<div class="bar"><label for="script">台本</label><small id="stats"></small><input type="file" id="filePick" hidden accept=".txt,.md,.csv,.docx,text/plain,text/markdown,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<button class="plain" id="loadFile"><svg viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11Z M12 10v6m-3-3 3 3 3-3"/></svg>取込</button><button id="sample" class="plain">例文</button><button id="clear" aria-label="台本を消す" class="plain"><svg><use href="#bin"/></svg></button></div>
+<p id="fileHint" role="status">「取込」でファイルを選択　TXT・Word・MD・CSV</p>
+<textarea spellcheck="false" id="script" placeholder="ここに台本を貼り付けるか、&#10;右上の「例文」を試してください。"></textarea>
+<div class="foot"><span id="local">この端末のブラウザに自動保存</span><span id="estimate"></span></div>
+</section><div class="actions"><button id="practice"><svg><use href="#play"/></svg>練習</button><button class="primary" id="camera"><svg><use href="#video"/></svg>カメラを開く</button></div></div>
+<section class="panel">
+<div class="previewHead"><button id="wideView" aria-pressed="true">横撮り</button><button id="tallView" aria-pressed="false">縦撮り</button><button class="plain" id="flipDemo">右に移動</button><button class="plain" id="bigDemo">拡大</button></div>
+<div id="previewArea"><div id="device"><div id="lens"></div><div id="peek"><div id="peekText"></div></div><i class="demoShutter"></i></div></div>
+<div class="adjust">
+<label for="speed"><svg><use href="#meter"/></svg>速度<input id="speed" type="range" min="90" max="480" step="10" value="260"><output id="speedOut"></output></label>
+<label for="size"><svg><use href="#font"/></svg>文字<input id="size" type="range" min="14" max="42" step="1" value="23"><output id="sizeOut"></output></label>
+<label for="frameWidth"><svg viewBox="0 0 24 24"><path d="M3 4v16m18-16v16M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></svg>行の長さ<input id="frameWidth" type="range" min="0" max="100" value="44"><output id="frameWidthOut"></output></label>
+<label for="frameHeight"><svg viewBox="0 0 24 24"><path d="M4 3h16M4 21h16M12 6v12m-3-9 3-3 3 3m-6 6 3 3 3-3"/></svg>表示行数<input id="frameHeight" type="range" min="0" max="100" value="63"><output id="frameHeightOut"></output></label>
+<label for="shade"><svg><use href="#contrast"/></svg>背景<input id="shade" type="range" min="0" max="100" step="5" value="70"><output id="shadeOut"></output></label>
+</div>
+
+</section>
+</div>
+<p class="note" id="note" role="status">横・縦どちらも、撮りたい向きにしてからカメラを開いてください。</p>
+</main>
+<section id="studio" hidden>
+<video muted playsinline autoplay id="live"></video>
+<div id="prompt" role="button" tabindex="0" aria-label="台本の再生と一時停止。上下になぞって移動"><div id="lines"></div></div>
+<div id="hud"><button id="back">編集へ</button><output id="clock"></output>
+<button id="side"><svg><use href="#flip"/></svg><span>右へ</span></button></div>
+<div id="count" hidden></div>
+<div id="tools"><button id="rewind" aria-label="台本を先頭に戻す"><svg><use href="#again"/></svg></button>
+<button id="toggle"></button><div class="pace"><button id="less" aria-label="遅くする">−</button><span id="rate"></span><button id="more" aria-label="速くする">＋</button></div></div>
+<div id="shutter"><button id="record" aria-label="録画開始" disabled></button><span id="recLabel">録画開始</span></div>
+<div id="status" role="status"></div>
+</section>
+<main id="result" hidden>
+<header><h2>撮影した動画</h2><button id="retake">撮り直す</button></header>
+<video id="playback" playsinline controls></video>
+<p id="metadata"></p><p id="warning" role="alert"></p>
+<div class="actions"><a id="download" class="button" download>動画を保存</a><button id="share" class="primary">共有・写真に保存</button></div>
+<p class="note" id="saveNote" role="status"></p>
+</main>
+<dialog id="zoom"><div id="largeArea"></div><button id="closeZoom">閉じる</button></dialog>
+<dialog id="guide"><h2>撮影のしかた</h2>
+<ol><li>「取込」でスマホやファイル選択画面のGoogle ドライブから原稿を選べます。Google ドキュメントはWord（.docx）かテキスト（.txt）に書き出してください。本文のみ取り込みます。</li>
+<li>横撮り・縦撮りの見本は「拡大」で確認できます。文字を小さくすると、枠の中で前後の文が多く見えます。「行の長さ」で枠の幅、「表示行数」で高さを変えられます。数は目安です。</li>
+<li>台本を貼り、「練習」で速度と文字の大きさを合わせます。速度は1分あたりの文字数の目安です。</li>
+<li>画面の回転ロックを解除し、横か縦に構えて「カメラを開く」。カメラとマイクを許可します。</li>
+<li>横はレンズのある側に台本を移動。縦は上中央です。赤いボタンを押すと3秒後に録画が始まります。</li>
+<li>台本をタップすると文字だけが止まります。上下になぞって読み直せます。読み終えても録画は続くので、赤い四角で停止してください。</li>
+<li>再生して音と向きを確認し、端末に保存してください。iPhoneでは共有から「ビデオを保存」も選べます。</li></ol>
+<p>まず短く試し撮りを。録画中は向きを変えず、この画面を開いたままにしてください。長い撮影はメモリ不足で失われることがあるので、分けて撮るのがおすすめです。</p>
+<p>台本や動画は自動送信されません。動画はページを閉じると消えます。台本はごみ箱で消せます。</p>
+<button id="dismiss" class="primary">閉じる</button></dialog>
+</body></html>
